@@ -98,11 +98,13 @@ With `gomod2nix` added to your `pkgs` via a `nixpkgs` overlay, cross compilation
 {
   lib,
   buildGoApplication,
+  go,
 }:
 
 buildGoApplication {
   pname = "myapp";
   version = "0.1";
+  inherit go;
   pwd = ./.;
   src = ./.;
   modules = ./gomod2nix.toml;
@@ -111,4 +113,5 @@ buildGoApplication {
 
 Then, if you'd use `pkgsCross.<cross-system>.callPackage ./package.nix { }`, with a target `<cross-system>` (e.g `aarch64-multiplatform`), `gomod2nix` will cross compile your project.
 Note that `pkgsCross.<cross-system>.pkgsStatic.callPackage` should also work.
+`inherit go` is needed there to make `callPackage`'s splicing derive the `hostPlatform`'s `GOOS` and `GOARCH`, and not the `buildPlatform`'s.
 If you use a `flake.nix` for your project, simply define multiple `packages` attributes such as `myapp-linux-aarch64`/`myapp-linux-armv7` each defined with the appropriate `callPackage`.
